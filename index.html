@@ -3,175 +3,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบข้อมูลนักเรียน ปวช. อิเล็กทรอนิกส์</title>
+    <title>Smart Home IoT Control Panel</title>
     <style>
-        /* Futuristic Neon Theme */
-        :root {
-            --neon-cyan: #0ff;
-            --neon-pink: #f0f;
-            --bg-color: #050505;
-        }
-
+        /* ตั้งค่าพื้นฐานและสีพื้นหลัง */
         body {
-            background-color: var(--bg-color);
-            color: #fff;
+            background-color: #0d111b; /* สีพื้นหลังหลักที่เข้ม */
+            color: #ffffff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
             display: flex;
-            flex-direction: column;
+            justify-content: center;
             align-items: center;
             min-height: 100vh;
-        }
-
-        header {
-            text-align: center;
-            padding: 30px 20px;
-            text-transform: uppercase;
-        }
-
-        header h1 {
             margin: 0;
-            font-size: 2.5rem;
-            color: var(--neon-cyan);
-            text-shadow: 0 0 5px var(--neon-cyan), 0 0 15px var(--neon-cyan), 0 0 30px var(--neon-cyan);
         }
 
-        .credit {
-            font-size: 1.1rem;
-            color: var(--neon-pink);
-            text-shadow: 0 0 5px var(--neon-pink), 0 0 10px var(--neon-pink);
-            margin-top: 15px;
-            letter-spacing: 1px;
-        }
-
-        /* Menu Styles */
-        nav {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 15px;
-            margin: 20px 0;
+        /* กล่องคอนเทนเนอร์หลัก */
+        .container {
+            background-color: #1a1e29;
             width: 90%;
-            max-width: 1000px;
+            max-width: 400px;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #2a3143;
         }
 
-        button {
-            background: transparent;
-            color: var(--neon-cyan);
-            border: 2px solid var(--neon-cyan);
-            padding: 12px 20px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 8px;
-            box-shadow: 0 0 10px var(--neon-cyan), inset 0 0 5px var(--neon-cyan);
-            transition: all 0.3s ease;
-            text-shadow: 0 0 5px var(--neon-cyan);
-            flex-grow: 1;
+        /* ส่วนหัวข้อ */
+        .header {
             text-align: center;
+            margin-bottom: 30px;
         }
 
-        button:hover, button.active {
-            background: var(--neon-cyan);
-            color: #000;
-            box-shadow: 0 0 25px var(--neon-cyan), inset 0 0 15px var(--neon-cyan);
-            text-shadow: none;
+        .header h1 {
+            color: #00ffff;
+            font-size: 28px;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            /* เอฟเฟกต์แสงนีออน */
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
         }
 
-        /* Content Area */
-        .content-container {
-            width: 90%;
-            max-width: 1000px;
-            height: 70vh; /* ความสูงของกรอบ PDF */
-            margin-bottom: 40px;
-            border: 2px solid var(--neon-pink);
-            box-shadow: 0 0 20px var(--neon-pink), inset 0 0 10px var(--neon-pink);
-            border-radius: 12px;
-            overflow: hidden;
-            background: #111;
-            padding: 5px;
+        .header p {
+            color: #a0a5b5;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* รายการช่องสวิตช์ */
+        .channel-item {
+            background-color: #232836;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
             display: flex;
-            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        .tab-content {
-            display: none;
-            width: 100%;
-            height: 100%;
+        .channel-label {
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .tab-content.active {
-            display: block;
+        /* สไตล์ของปุ่มสวิตช์ (Toggle) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
         }
 
-        /* กำหนดค่า iframe ให้แสดง PDF เต็มกรอบ */
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            border-radius: 8px;
-            background-color: #222;
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
         }
 
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #3b4255;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        /* เมื่อสวิตช์เปิดทำงาน (สีนีออน) */
+        input:checked + .slider {
+            background-color: #00ffff;
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* ส่วนท้าย (เครดิต) */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: #838a9b;
+            line-height: 1.6;
+        }
+
+        .footer .highlight {
+            color: #00ffff;
+            font-weight: bold;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>Student Data Portfolio</h1>
-        <div class="credit">พัฒนาโดย: นางสาวสุพรรณี พลวงค์ษา สาขาอิเล็กทรอนิกส์</div>
-    </header>
-
-    <nav>
-        <button class="active" onclick="showTab('menu1', this)">1. ข้อมูลส่วนตัว</button>
-        <button onclick="showTab('menu2', this)">2. กิจกรรม</button>
-        <button onclick="showTab('menu3', this)">3. ตารางเรียน</button>
-        <button onclick="showTab('menu4', this)">4. การสวดมนต์</button>
-        <button onclick="showTab('menu5', this)">5. กีฬา</button>
-        <button onclick="showTab('menu6', this)">6. การเรียนรู้</button>
-    </nav>
-
-    <div class="content-container">
-        <div id="menu1" class="tab-content active">
-            <iframe src="personal_info.pdf" title="ข้อมูลส่วนตัว"></iframe>
+    <div class="container">
+        <div class="header">
+            <h1>Smart Home</h1>
+            <p>ESP8266 IoT Control Panel</p>
         </div>
 
-        <div id="menu2" class="tab-content">
-            <iframe src="activities.pdf" title="กิจกรรม"></iframe>
+        <div class="channel-item">
+            <div class="channel-label">💡 ช่องที่ 1 (D1)</div>
+            <label class="switch">
+                <input type="checkbox" id="sw1">
+                <span class="slider"></span>
+            </label>
         </div>
 
-        <div id="menu3" class="tab-content">
-            <iframe src="schedule.pdf" title="ตารางเรียน"></iframe>
+        <div class="channel-item">
+            <div class="channel-label">🔌 ช่องที่ 2 (D2)</div>
+            <label class="switch">
+                <input type="checkbox" id="sw2">
+                <span class="slider"></span>
+            </label>
         </div>
 
-        <div id="menu4" class="tab-content">
-            <iframe src="praying.pdf" title="การสวดมนต์"></iframe>
+        <div class="channel-item">
+            <div class="channel-label">📺 ช่องที่ 3 (D5)</div>
+            <label class="switch">
+                <input type="checkbox" id="sw3">
+                <span class="slider"></span>
+            </label>
         </div>
 
-        <div id="menu5" class="tab-content">
-            <iframe src="sports.pdf" title="กีฬา"></iframe>
+        <div class="channel-item">
+            <div class="channel-label">❄️ ช่องที่ 4 (D6)</div>
+            <label class="switch">
+                <input type="checkbox" id="sw4">
+                <span class="slider"></span>
+            </label>
         </div>
 
-        <div id="menu6" class="tab-content">
-            <iframe src="learning.pdf" title="การเรียนรู้"></iframe>
+        <div class="footer">
+            <div class="highlight">ผู้พัฒนาระบบ</div>
+            ครูวิทยากร วรรณา<br>
+            แผนกอิเล็กทรอนิกส์<br>
+            วิทยาลัยสารพัดช่างศรีสะเกษ
         </div>
     </div>
 
-    <script>
-        function showTab(tabId, btn) {
-            // ซ่อนเนื้อหาทั้งหมด
-            const contents = document.querySelectorAll('.tab-content');
-            contents.forEach(content => content.classList.remove('active'));
+    <script type="module">
+        // 1. นำเข้า Firebase modules (ต้องต่ออินเทอร์เน็ตถึงจะทำงานได้)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-            // เอาสถานะ active ออกจากปุ่มทั้งหมด
-            const buttons = document.querySelectorAll('nav button');
-            buttons.forEach(button => button.classList.remove('active'));
+        // 2. ตั้งค่า Firebase Configuration (*** คุณต้องเอาค่าจาก Firebase Console ของคุณมาใส่ตรงนี้ ***)
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com", // สำคัญมากสำหรับ Realtime Database
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
 
-            // แสดงเนื้อหาที่ถูกเลือกและใส่สถานะ active ให้ปุ่ม
-            document.getElementById(tabId).classList.add('active');
-            btn.classList.add('active');
+        // เริ่มต้นการเชื่อมต่อ Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // 3. ฟังก์ชันควบคุมสวิตช์
+        // path คือที่อยู่ในฐานข้อมูล เช่น "SmartHome/CH1"
+        function setupSwitch(elementId, dbPath) {
+            const switchElement = document.getElementById(elementId);
+            const dbRef = ref(db, dbPath);
+
+            // A. อ่านค่าจาก Firebase (Real-time update) มาแสดงผลที่ปุ่ม
+            onValue(dbRef, (snapshot) => {
+                const data = snapshot.val();
+                // สมมติว่าในฐานข้อมูลเก็บเป็น 1 (เปิด) และ 0 (ปิด)
+                if (data === 1) {
+                    switchElement.checked = true;
+                } else {
+                    switchElement.checked = false;
+                }
+            });
+
+            // B. ส่งค่าไป Firebase เมื่อผู้ใช้คลิกสวิตช์
+            switchElement.addEventListener('change', (event) => {
+                if (event.target.checked) {
+                    set(dbRef, 1); // สั่งเปิด ส่งค่า 1
+                } else {
+                    set(dbRef, 0); // สั่งปิด ส่งค่า 0
+                }
+            });
         }
-    </script>
-</body>
-</html>
+
+        // 4. ผูกปุ่มเข้ากับ Path ใน Database
+        // ตรง "SmartHome/CH1" ให้แก้ให้ตรงกับที่บอร์ด NodeMCU ของคุณไปอ่านค่านะครับ
+        setup
